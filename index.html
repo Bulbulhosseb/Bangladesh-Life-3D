@@ -2,597 +2,179 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>বাংলাদেশ লাইফ 3D</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bangladesh CNG Simulator 3D</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;background:#171b20;
- font-family:Arial,sans-serif;touch-action:none
-}
-canvas{display:block}
-#hud{
- position:fixed;top:10px;left:10px;right:10px;
- display:flex;justify-content:space-between;
- pointer-events:none;z-index:5
-}
-.panel{
- background:#101820e8;color:white;
- padding:11px 14px;border-radius:12px;
- border:1px solid #ffffff35;font-size:12px;
-}
-#controls{
- position:fixed;bottom:18px;left:15px;right:15px;
- display:flex;justify-content:space-between;
- align-items:end;z-index:6
-}
-#joy{
- width:116px;height:116px;border-radius:50%;
- background:#ffffff20;border:2px solid #ffffff88;
- position:relative;touch-action:none
-}
-#stick{
- position:absolute;width:45px;height:45px;
- border-radius:50%;background:#ffffffdd;
- left:34px;top:34px
-}
-.buttons{
- display:grid;grid-template-columns:repeat(2,68px);
- gap:8px
-}
-button{
- background:#17212ddd;color:white;
- border:1px solid #ffffff55;border-radius:12px;
- min-height:47px;font-size:12px;padding:8px 4px;
-}
-button:active{background:#a52f79}
-#message{
- position:fixed;bottom:150px;left:50%;
- transform:translateX(-50%);
- color:white;background:#101820e8;
- padding:10px 14px;border-radius:10px;
- font-size:12px;z-index:7;white-space:nowrap
-}
-#intro{
- position:fixed;inset:0;z-index:10;
- background:linear-gradient(145deg,#101923,#25132d);
- color:white;display:flex;flex-direction:column;
- justify-content:center;align-items:center;
- text-align:center;padding:25px;gap:13px
-}
-#intro h1{color:#ff9bce}
-#intro button{background:#a52f79;padding:15px 35px;font-size:16px}
-#assetInfo{
- position:fixed;top:78px;left:10px;
- max-width:230px;color:white;
- background:#101820d9;padding:9px;
- border-radius:9px;font-size:10px;
- z-index:4;pointer-events:none
-}
-.hidden{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87b9d8;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;color:#fff;background:#10231dcc;padding:10px 14px;border:1px solid #ffffff55;border-radius:12px;font-weight:700;text-shadow:1px 2px 3px #000}
+#help{position:fixed;top:12px;right:12px;color:#fff;background:#10231dcc;padding:8px 10px;border-radius:10px;font-size:12px}
+.controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+.group{display:flex;gap:10px;pointer-events:auto}
+button{border:1px solid #ffffff88;background:#102b28bb;color:white;font-size:22px;font-weight:bold;border-radius:18px;min-width:66px;height:66px;box-shadow:0 4px 12px #0005;touch-action:none}
+button:active{background:#16865e}
+#gas,#brake{width:82px;height:76px;font-size:15px}
+#message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#10231dcc;color:white;padding:12px 18px;border-radius:12px;text-align:center;pointer-events:none}
+@media(min-width:800px){.controls{padding:0 40px}button{opacity:.85}}
 </style>
 </head>
-
 <body>
-
-<div id="hud">
- <div class="panel">
-  <b>বাংলাদেশ লাইফ 3D</b><br>
-  REALISTIC CITY EDITION
- </div>
- <div class="panel" id="mode">WALK</div>
+<div id="game"></div>
+<div id="hud">বাংলাদেশ CNG Simulator 3D<br><span id="speed">গতি: ০ km/h</span></div>
+<div id="help">◀ ▶ স্টিয়ারিং · GAS গতি · BRAKE থামুন</div>
+<div id="message">CNG চালাতে GAS চেপে ধরো</div>
+<div class="controls">
+  <div class="group">
+    <button id="left">◀</button><button id="right">▶</button>
+  </div>
+  <div class="group">
+    <button id="brake">BRAKE</button><button id="gas">GAS</button>
+  </div>
 </div>
-
-<div id="assetInfo">3D অ্যাসেট লোড হচ্ছে...</div>
-<div id="message">ঢাকা শহরে স্বাগতম!</div>
-
-<div id="controls">
- <div id="joy"><div id="stick"></div></div>
- <div class="buttons">
-  <button id="run">দৌড়</button>
-  <button id="camera">ক্যামেরা</button>
-  <button id="vehicle">গাড়ি</button>
-  <button id="talk">কথা</button>
-  <button id="jump">লাফ</button>
-  <button id="exit">নামুন</button>
- </div>
-</div>
-
-<div id="intro">
- <h1>বাংলাদেশ লাইফ 3D</h1>
- <h3>REALISTIC DHAKA PROJECT</h3>
- <p>Android Open World Simulator</p>
- <button id="start">গেম শুরু করুন</button>
- <small>প্রথমবার চালাতে ইন্টারনেট প্রয়োজন।</small>
-</div>
-
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
- }
-}
-</script>
-
 <script type="module">
-import * as THREE from "three";
-import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const $=id=>document.getElementById(id);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8ec5e8);
+scene.fog = new THREE.Fog(0x8ec5e8, 65, 230);
 
-let scene,camera,renderer,clock,loader;
-let player=null,vehicles=[];
-let currentVehicle=null;
-let npcs=[];
-let running=false;
-let firstPerson=false;
-let driving=false;
-let jumpTime=0;
-let joyX=0,joyY=0;
-let cameraYaw=0;
-let cameraPitch=0.15;
-let cameraDistance=7;
-let cameraDragging=false;
-let previousTouch=null;
-let gameStarted=false;
+const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 500);
+camera.position.set(0,5.5,10);
 
-const assetStatus={};
-const collidable=[];
-const citySize=240;
+const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.querySelector('#game').appendChild(renderer.domElement);
 
-function say(text){
- $("message").textContent=text;
+scene.add(new THREE.HemisphereLight(0xe8f5ff,0x566044,2.0));
+const sun = new THREE.DirectionalLight(0xfff1d6,2.3);
+sun.position.set(-25,45,20); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const roadMat=mat(0x30383b), sidewalkMat=mat(0xb7a18a), white=mat(0xf4f0d8), green=mat(0x078044), darkGreen=mat(0x064e2b), glass=new THREE.MeshStandardMaterial({color:0x7eb4c8,roughness:.25,metalness:.1}), tire=mat(0x17191a), metal=mat(0x9da5a5,.45);
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,r1,r2,h,material,x,y,z,rotZ=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),material);m.position.set(x,y,z);m.rotation.z=rotZ;m.castShadow=true;parent.add(m);return m}
+
+// Ground, road, sidewalks and lane markings
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x557b42));ground.rotation.x=-Math.PI/2;ground.position.y=-.22;ground.position.z=-100;scene.add(ground);
+box(scene,14,.25,500,roadMat,0,-.08,-150);
+box(scene,2.5,.28,500,sidewalkMat,-8.2,-.02,-150);
+box(scene,2.5,.28,500,sidewalkMat,8.2,-.02,-150);
+for(let z=5;z>-400;z-=10){
+ box(scene,.13,.025,4.5,white,0,.06,z);
+ box(scene,.12,.025,4.5,white,-4.5,.06,z);
+ box(scene,.12,.025,4.5,white,4.5,.06,z);
 }
 
-function createMaterial(color,roughness=.8){
- return new THREE.MeshStandardMaterial({
-  color,roughness,metalness:.05
- });
-}
-
-function box(w,h,d,color,x,y,z,parent=scene){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  createMaterial(color)
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- parent.add(mesh);
- return mesh;
-}
-
-function createRoad(){
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(400,400),
-  createMaterial(0x65735e)
- );
- ground.rotation.x=-Math.PI/2;
- ground.position.y=-.08;
- ground.receiveShadow=true;
- scene.add(ground);
-
- // Main road network
- for(let x=-90;x<=90;x+=60){
-  box(16,.08,260,0x303237,x,0,0);
-  box(2,.04,260,0xb7ada0,x-10,.06,0);
-  box(2,.04,260,0xb7ada0,x+10,.06,0);
-  for(let z=-120;z<120;z+=13){
-   box(.16,.025,5,0xf4df9a,x,.06,z);
+// City buildings, shops, trees and streetlights
+const buildingColors=[0xc78e64,0xd5c4a0,0x9eafa6,0xb6a17e,0x9b8e83,0xd2d0c4];
+for(let i=0;i<34;i++){
+ const z=-i*12-8;
+ for(const side of [-1,1]){
+  const h=7+Math.random()*13,w=5+Math.random()*3,d=7+Math.random()*4;
+  const x=side*(10+Math.random()*2);
+  const b=box(scene,w,h,d,mat(buildingColors[(i+(side>0?2:0))%buildingColors.length]),x,h/2-.1,z+(Math.random()-.5)*3);
+  // facade windows
+  for(let f=0;f<Math.floor(h/3);f++) for(let c=0;c<2;c++){
+   const win=box(scene,.9,1.1,.06,glass,x+(c-.5)*w*.48,1.7+f*2.7,b.position.z-d/2-.04);
   }
+  box(scene,w*.88,.22,.9,mat(i%2?0x1676a1:0xb33226),x,2.1,b.position.z-d/2-.45);
  }
-
- for(let z=-90;z<=90;z+=60){
-  box(260,.08,16,0x303237,0,.02,z);
-  box(260,.04,2,0xb7ada0,0,.07,z-10);
-  box(260,.04,2,0xb7ada0,0,.07,z+10);
-  for(let x=-120;x<120;x+=13){
-   box(5,.025,.16,0xf4df9a,x,.07,z);
-  }
- }
-}
-
-function createBuilding(x,z,w,d,h,index){
- const group=new THREE.Group();
-
- const colors=[
-  0xb7afa2,0xc4c0b7,0x9eaaa9,
-  0xd1c5b5,0xaebbc1,0xc6b7a8
- ];
- const color=colors[index%colors.length];
-
- const building=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  createMaterial(color)
- );
- building.position.y=h/2;
- building.castShadow=true;
- building.receiveShadow=true;
- group.add(building);
-
- // Facade windows
- const windowMaterial=createMaterial(0x344d5c,.35);
- const floorCount=Math.floor(h/3);
-
- for(let floor=0;floor<floorCount;floor++){
-  for(let xx=-w/2+1.2;xx<w/2-0.6;xx+=2.4){
-   const win=new THREE.Mesh(
-    new THREE.PlaneGeometry(1.1,1.35),
-    windowMaterial
-   );
-   win.position.set(xx,2+floor*3,d/2+.012);
-   group.add(win);
-
-   const frame=new THREE.Mesh(
-    new THREE.BoxGeometry(1.22,.07,.06),
-    createMaterial(0xe2ded4)
-   );
-   frame.position.set(xx,2+floor*3-.7,d/2+.04);
-   group.add(frame);
-  }
- }
-
- // Roof details
- const roof=new THREE.Mesh(
-  new THREE.BoxGeometry(w*.4,.5,d*.4),
-  createMaterial(0x88877e)
- );
- roof.position.set(0,h+.25,0);
- group.add(roof);
-
- group.position.set(x,0,z);
- scene.add(group);
- collidable.push(group);
-}
-
-function createCity(){
- let i=0;
- for(let x=-120;x<=120;x+=30){
-  for(let z=-120;z<=120;z+=30){
-   if(Math.abs(x%60)<15||Math.abs(z%60)<15)continue;
-   const w=13+Math.random()*6;
-   const d=13+Math.random()*6;
-   const h=12+Math.random()*32;
-   createBuilding(x,z,w,d,h,i++);
-  }
+ // roadside trees
+ for(const side of [-1,1]){
+  const x=side*7.6;
+  cylinder(scene,.18,.24,2.5,mat(0x68452b),x,1.15,z-5);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,12,10),mat(0x24723a));crown.position.set(x,3,z-5);crown.scale.set(1,1.1,1);crown.castShadow=true;scene.add(crown);
+  cylinder(scene,.07,.09,7.5,metal,side*7,3.7,z);
+  box(scene,.9,.15,.35,mat(0xf5e8a6),side*7.35,7.45,z);
  }
 }
 
-function createLighting(){
- scene.add(new THREE.HemisphereLight(0xe1efff,0x58604b,2));
-
- const sun=new THREE.DirectionalLight(0xfff1d7,3);
- sun.position.set(-60,100,45);
- sun.castShadow=true;
- sun.shadow.mapSize.set(1024,1024);
- sun.shadow.camera.left=-100;
- sun.shadow.camera.right=100;
- sun.shadow.camera.top=100;
- sun.shadow.camera.bottom=-100;
- scene.add(sun);
-}
-
-function loadModel(name,path,position,scale=1){
- return new Promise(resolve=>{
-  loader.load(
-   path,
-   gltf=>{
-    const model=gltf.scene;
-    model.position.set(...position);
-    model.scale.setScalar(scale);
-    model.traverse(o=>{
-     if(o.isMesh){
-      o.castShadow=true;
-      o.receiveShadow=true;
-     }
-    });
-    scene.add(model);
-    assetStatus[name]=true;
-    resolve(model);
-    updateAssetInfo();
-   },
-   undefined,
-   error=>{
-    assetStatus[name]=false;
-    console.warn("Asset missing:",path,error);
-    updateAssetInfo();
-    resolve(null);
-   }
-  );
- });
-}
-
-function updateAssetInfo(){
- const names={
-  player:"মানুষ",
-  bus:"বাস",
-  cng:"CNG",
-  auto:"অটো",
-  rickshaw:"রিকশা",
-  car:"গাড়ি"
- };
- const missing=Object.keys(names)
-  .filter(k=>assetStatus[k]===false)
-  .map(k=>names[k]);
-
- $("assetInfo").textContent=
-  missing.length?
-  "3D মডেল যোগ করতে হবে: "+missing.join(", "):
-  "3D অ্যাসেট প্রস্তুত";
-}
-
-async function createWorld(){
- loader=new GLTFLoader();
-
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0xa5c9df);
- scene.fog=new THREE.Fog(0xa5c9df,100,260);
-
- camera=new THREE.PerspectiveCamera(
-  65,innerWidth/innerHeight,.1,500
- );
-
- renderer=new THREE.WebGLRenderer({
-  antialias:false,powerPreference:"high-performance"
- });
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1;
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-
- document.body.appendChild(renderer.domElement);
-
- clock=new THREE.Clock();
-
- createLighting();
- createRoad();
- createCity();
-
- // Real human model
- player=await loadModel(
-  "player","assets/models/player.glb",[0,0,10],1
- );
-
- // Vehicles
- const vehicleData=[
-  ["bus","assets/models/bus.glb",[-5,0,-20],1.5],
-  ["cng","assets/models/cng.glb",[5,0,20],1],
-  ["auto","assets/models/auto.glb",[-5,0,40],1],
-  ["rickshaw","assets/models/rickshaw.glb",[5,0,55],1],
-  ["car","assets/models/car.glb",[5,0,10],1]
- ];
-
- for(const data of vehicleData){
-  const model=await loadModel(...data);
-  if(model){
-   vehicles.push({
-    name:data[0],
-    model:model
-   });
-  }
+// Player CNG model
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,1);
+box(player,1.85,.78,2.75,green,0,1.02,0);
+box(player,1.68,.55,.55,darkGreen,0,1.28,-1.15);
+box(player,1.95,.17,2.12,darkGreen,0,2.15,.05);
+box(player,1.52,.68,.08,glass,0,1.77,-.89);
+box(player,1.42,.62,.08,green,0,1.73,1.05);
+for(const s of [-1,1]){
+ box(player,.1,1.05,2.05,darkGreen,s*.83,1.68,0);
+ // two visible wheels each side
+ for(const z of [-.86,.91]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.18,24),tire);
+  wheel.rotation.z=Math.PI/2;wheel.position.set(s*.96,.42,z);wheel.castShadow=true;player.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.19,16),metal);
+  hub.rotation.z=Math.PI/2;hub.position.set(s*1.06,.42,z);player.add(hub);
  }
+}
+box(player,1.7,.14,.15,metal,0,.72,-1.48);
+for(const x of [-.55,.55])box(player,.3,.2,.07,mat(0xffe6a2),x,1.25,-1.48);
+box(player,.9,.22,.65,mat(0x29201a),0,1.42,.12);
+// driver silhouette
+const driverMat=mat(0x8a4f2c);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,12),mat(0x9b694c));head.position.set(0,1.92,-.12);player.add(head);
+box(player,.42,.5,.3,mat(0x243b72),0,1.63,-.12);
 
- // Player asset is required for walking.
- if(!player){
-  say("player.glb যোগ করলে মানুষের চরিত্র দেখা যাবে।");
+// Traffic vehicles
+const traffic=[];
+const trafficColors=[0x1b5ea8,0xb72e25,0xd6a91e,0xe2e2dc,0x28704a];
+for(let i=0;i<9;i++){
+ const car=new THREE.Group();scene.add(car);
+ const color=mat(trafficColors[i%trafficColors.length]);
+ box(car,1.8,.9,3.5,color,0,.75,0);
+ box(car,1.45,.55,1.75,glass,0,1.35,.1);
+ for(const s of [-1,1])for(const z of [-1.1,1.1]){
+  const wh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.16,16),tire);wh.rotation.z=Math.PI/2;wh.position.set(s*.92,.35,z);car.add(wh);
  }
-
- window.addEventListener("resize",resize);
- animate();
+ car.position.set([-4.5,4.5,1.8,-2.5,4,-4,2.5,-1,4.5][i],0,-25-i*35);
+ traffic.push(car);
 }
 
-function resize(){
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+// Input controls: touch and keyboard
+const input={left:false,right:false,gas:false,brake:false};
+function bindButton(id,key){
+ const el=document.getElementById(id);
+ const on=e=>{e.preventDefault();input[key]=true;document.querySelector('#message').style.display='none';};
+ const off=e=>{e.preventDefault();input[key]=false;};
+ el.addEventListener('pointerdown',on);
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,off));
 }
+bindButton('left','left');bindButton('right','right');bindButton('gas','gas');bindButton('brake','brake');
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')input.left=true;if(e.key==='ArrowRight'||e.key==='d')input.right=true;if(e.key==='ArrowUp'||e.key==='w')input.gas=true;if(e.key==='ArrowDown'||e.key==='s')input.brake=true;});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')input.left=false;if(e.key==='ArrowRight'||e.key==='d')input.right=false;if(e.key==='ArrowUp'||e.key==='w')input.gas=false;if(e.key==='ArrowDown'||e.key==='s')input.brake=false;});
 
-function getTarget(){
- if(driving&&currentVehicle)return currentVehicle;
- return player;
-}
-
+let speed=0,steer=0;
+const speedEl=document.querySelector('#speed');
+const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
-
- if(player&&!driving){
-  if(Math.abs(joyX)+Math.abs(joyY)>.05){
-   const forward=new THREE.Vector3(
-    Math.sin(cameraYaw),0,Math.cos(cameraYaw)
-   );
-   const right=new THREE.Vector3(
-    Math.cos(cameraYaw),0,-Math.sin(cameraYaw)
-   );
-   const move=right.multiplyScalar(joyX)
-    .add(forward.multiplyScalar(joyY));
-
-   if(move.length()>1)move.normalize();
-
-   player.position.addScaledVector(
-    move,(running?7:3.5)*dt
-   );
-
-   player.rotation.y=Math.atan2(move.x,move.z);
-  }
-
-  if(jumpTime>0){
-   jumpTime-=dt;
-   player.position.y=Math.max(
-    0,Math.sin((jumpTime/.65)*Math.PI)*1.1
-   );
-  }
- }
-
- if(driving&&currentVehicle){
-  const forward=new THREE.Vector3(
-   Math.sin(currentVehicle.rotation.y),0,
-   Math.cos(currentVehicle.rotation.y)
-  );
-
-  currentVehicle.rotation.y-=joyX*dt*1.3;
-  currentVehicle.position.addScaledVector(
-   forward,-joyY*dt*9
-  );
- }
-
- const target=getTarget();
-
- if(target){
-  const distance=firstPerson?.25:cameraDistance;
-  const height=firstPerson?1.65:3.2;
-
-  const desired=new THREE.Vector3(
-   target.position.x-Math.sin(cameraYaw)*distance,
-   target.position.y+height,
-   target.position.z-Math.cos(cameraYaw)*distance
-  );
-
-  camera.position.lerp(desired,.12);
-
-  camera.lookAt(
-   target.position.x,
-   target.position.y+(firstPerson?1.65:1.4),
-   target.position.z
-  );
- }
-
+ if(input.gas)speed=Math.min(25,speed+13*dt);
+ else if(input.brake)speed=Math.max(0,speed-24*dt);
+ else speed=Math.max(0,speed-2.6*dt);
+ let target=(input.left?-1:0)+(input.right?1:0);
+ steer=THREE.MathUtils.damp(steer,target,5,dt);
+ player.position.x=THREE.MathUtils.clamp(player.position.x+steer*(2.5+speed*.11)*dt,-5.1,5.1);
+ player.rotation.y=THREE.MathUtils.damp(player.rotation.y,-steer*.17,5,dt);
+ // road-world motion
+ const move=speed*dt;
+ for(const obj of traffic){obj.position.z+=move*.75;if(obj.position.z>12){obj.position.z=-260-Math.random()*60;obj.position.x=(Math.random()-.5)*9;}}
+ // Camera chase
+ const desired=new THREE.Vector3(player.position.x*.65,5.2,10.5);
+ camera.position.lerp(desired,1-Math.exp(-4*dt));
+ camera.lookAt(player.position.x*.45,1.1,-5);
+ speedEl.textContent='গতি: '+Math.round(speed*3.6)+' km/h';
  renderer.render(scene,camera);
 }
+animate();
 
-// Joystick
-const joy=$("joy"),stick=$("stick");
-let joyActive=false;
-
-function updateJoy(e){
- const r=joy.getBoundingClientRect();
- let x=e.clientX-r.left-r.width/2;
- let y=e.clientY-r.top-r.height/2;
- const max=40;
- const len=Math.hypot(x,y);
- if(len>max){x=x/len*max;y=y/len*max}
- joyX=x/max;
- joyY=-y/max;
- stick.style.left=(34+x)+"px";
- stick.style.top=(34+y)+"px";
-}
-
-joy.addEventListener("pointerdown",e=>{
- joyActive=true;
- joy.setPointerCapture(e.pointerId);
- updateJoy(e);
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
-joy.addEventListener("pointermove",e=>{
- if(joyActive)updateJoy(e);
-});
-function resetJoy(){
- joyActive=false;
- joyX=0;joyY=0;
- stick.style.left="34px";
- stick.style.top="34px";
-}
-joy.addEventListener("pointerup",resetJoy);
-joy.addEventListener("pointercancel",resetJoy);
-
-// Camera swipe
-renderer?.domElement?.addEventListener?.("pointerdown",()=>{});
-
-document.addEventListener("pointerdown",e=>{
- if(e.clientX<innerWidth*.35&&e.clientY>innerHeight*.55)return;
- cameraDragging=true;
- previousTouch={x:e.clientX,y:e.clientY};
-});
-document.addEventListener("pointermove",e=>{
- if(!cameraDragging||!previousTouch)return;
- const dx=e.clientX-previousTouch.x;
- const dy=e.clientY-previousTouch.y;
- cameraYaw-=dx*.004;
- cameraPitch=THREE.MathUtils.clamp(
-  cameraPitch-dy*.002,-.2,.7
- );
- previousTouch={x:e.clientX,y:e.clientY};
-});
-document.addEventListener("pointerup",()=>{
- cameraDragging=false;
- previousTouch=null;
-});
-
-$("run").onclick=()=>{
- running=!running;
- say(running?"দৌড়ানোর মোড":"হাঁটার মোড");
-};
-
-$("camera").onclick=()=>{
- firstPerson=!firstPerson;
- say(firstPerson?"First Person":"Third Person");
-};
-
-$("jump").onclick=()=>{
- if(player&&!driving)jumpTime=.65;
-};
-
-$("vehicle").onclick=()=>{
- if(driving){
-  driving=false;
-  if(player&&currentVehicle){
-   player.position.copy(currentVehicle.position);
-   player.position.x+=2;
-  }
-  currentVehicle=null;
-  $("mode").textContent="WALK";
-  say("গাড়ি থেকে নেমেছ");
-  return;
- }
-
- if(!player){
-  say("মানুষের 3D মডেল যোগ করা হয়নি।");
-  return;
- }
-
- let nearest=null,best=Infinity;
- for(const v of vehicles){
-  const d=player.position.distanceTo(v.model.position);
-  if(d<best){best=d;nearest=v}
- }
-
- if(nearest&&best<9){
-  currentVehicle=nearest.model;
-  driving=true;
-  $("mode").textContent=nearest.name.toUpperCase();
-  say(nearest.name+" চালানোর মোড");
- }else{
-  say("কাছের কোনো গাড়ির কাছে যাও");
- }
-};
-
-$("exit").onclick=()=>{
- if(driving){
-  driving=false;
-  currentVehicle=null;
-  $("mode").textContent="WALK";
-  say("গাড়ি থেকে নেমেছ");
- }else{
-  say("তুমি এখন হাঁটছ");
- }
-};
-
-$("talk").onclick=()=>{
- say("NPC কথোপকথন সিস্টেম পরবর্তী সংস্করণে যোগ হবে।");
-};
-
-$("start").onclick=async()=>{
- if(gameStarted)return;
- gameStarted=true;
- $("intro").classList.add("hidden");
- await createWorld();
- say("ঢাকা শহর প্রস্তুত");
-};
-
 </script>
 </body>
 </html>
